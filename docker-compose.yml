@@ -1,0 +1,35 @@
+# Local run: PostgreSQL + the application (API and React UI) on http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: healthdekho
+      POSTGRES_USER: healthdekho
+      POSTGRES_PASSWORD: healthdekho
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthdekho -d healthdekho"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DB_HOST: db
+      # "none" switches AI off (recommendations answer "unavailable"). Set to "bedrock-converse" and provide AWS
+      # credentials (for example by exporting AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY /
+      # AWS_SESSION_TOKEN before "docker compose up") to call the real model locally.
+      AI_CHAT_PROVIDER: ${AI_CHAT_PROVIDER:-none}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-anthropic.claude-opus-5-5}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+    ports:
+      - "8080:8080"

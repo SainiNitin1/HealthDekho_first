@@ -1,0 +1,10 @@
+# Local development profile (docker compose / mvn spring-boot:run -Dspring-boot.run.profiles=local).
+# The JWT secret here is a throwaway development value and is never used on AWS.
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:local-development-only-jwt-secret-0123456789}
+
+logging:
+  level:
+    com.healthdekho: DEBUG

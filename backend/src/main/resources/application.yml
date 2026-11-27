@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: healthdekho-ims
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:healthdekho}
+    username: ${DB_USERNAME:healthdekho}
+    password: ${DB_PASSWORD:healthdekho}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  ai:
+    model:
+      # "bedrock-converse" enables the Spring AI chat model; "none" disables AI and
+      # recommendation requests answer 503 AI_RECOMMENDATION_UNAVAILABLE.
+      chat: ${AI_CHAT_PROVIDER:bedrock-converse}
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+        timeout: 30s
+      converse:
+        chat:
+          options:
+            model: ${BEDROCK_MODEL_ID:anthropic.claude-opus-5-5}
+            max-tokens: 2000
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  time-zone: ${APP_TIME_ZONE:Asia/Kolkata}
+  security:
+    jwt:
+      # Must be at least 32 characters. Supplied from Secrets Manager on AWS.
+      secret: ${JWT_SECRET}
+      ttl-minutes: ${JWT_TTL_MINUTES:60}
+    # Configured customer credentials. The customers table holds no password, so each customer signs in with
+    # the e-mail of their customers row and the password whose BCrypt hash is configured here.
+    # These are the demo accounts; all five use the demo password "admin" - replace them before real use.
+    customer-credentials:
+      - email: rahul@gmail.com
+        password-hash: "{bcrypt}$2a$10$bNNO.4et8bXwLR4Va3kCyuBOf7xZfe2pFEplpSAFfOPkJXYsYcZhC"
+      - email: priya@gmail.com
+        password-hash: "{bcrypt}$2a$10$bNNO.4et8bXwLR4Va3kCyuBOf7xZfe2pFEplpSAFfOPkJXYsYcZhC"
+      - email: amit@gmail.com
+        password-hash: "{bcrypt}$2a$10$bNNO.4et8bXwLR4Va3kCyuBOf7xZfe2pFEplpSAFfOPkJXYsYcZhC"
+      - email: neha@gmail.com
+        password-hash: "{bcrypt}$2a$10$bNNO.4et8bXwLR4Va3kCyuBOf7xZfe2pFEplpSAFfOPkJXYsYcZhC"
+      - email: vikas@gmail.com
+        password-hash: "{bcrypt}$2a$10$bNNO.4et8bXwLR4Va3kCyuBOf7xZfe2pFEplpSAFfOPkJXYsYcZhC"
+  ai:
+    model-name: ${BEDROCK_MODEL_ID:anthropic.claude-opus-5-5}
+    model-version: ${AI_MODEL_VERSION:deployment-v1}
+    prompt-version: rec-v1
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:25}
+    max-recommendations: 5

@@ -1,0 +1,22 @@
+# Tests run on in-memory H2 in PostgreSQL mode with the AI chat model switched off,
+# so recommendation tests exercise the mocked advisor only.
+spring:
+  datasource:
+    url: jdbc:h2:mem:hd;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  flyway:
+    # H2 cannot run the PostgreSQL migrations as written, so tests load an H2-compatible copy with the same
+    # tables and the same rows (see the header of each file in db/h2-migration).
+    locations: classpath:db/h2-migration
+  ai:
+    model:
+      chat: none
+app:
+  time-zone: Asia/Kolkata
+  security:
+    jwt:
+      secret: test-only-jwt-secret-0123456789-abcdefghij
+  ai:
+    timeout-seconds: 2
